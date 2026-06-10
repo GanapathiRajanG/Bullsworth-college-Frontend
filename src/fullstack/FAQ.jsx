@@ -1,34 +1,66 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './fullstack.css';
+import Header from './Header';
+
+const faqData = [
+  {
+    question: 'How do I reset my password?',
+    answer:
+      'Go to the login page and select Forgot Password. Enter your account email and follow the instructions to reset your password securely.',
+  },
+  {
+    question: 'Can I view department details?',
+    answer:
+      'Yes. Use the Departments link in the navigation to browse available departments and click any department card to open the detailed view.',
+  },
+  {
+    question: 'How do I access the ERP dashboard?',
+    answer:
+      'Open the ERP page from the nav bar, select your role, and sign in with the appropriate credentials. The dashboard will display your personalized portal details.',
+  },
+  {
+    question: 'Can I register as a new student or faculty member?',
+    answer:
+      'Yes. Use the signup page to create a new account. Once your registration completes, you can log in and access the portal features.',
+  },
+  {
+    question: 'What if I need technical support?',
+    answer:
+      'Contact the campus support team through the contact page or email the helpdesk. We are happy to assist with login, access, and general portal questions.',
+  },
+];
 
 export default function FAQ() {
+  const [openIndex, setOpenIndex] = useState(0);
+
+  const toggleItem = (index) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
+
   return (
     <div>
-      <header className="site-header">
-        <div className="container header-inner">
-          <a href="/fullstack/home" className="brand"><img src="/fullstack/logo.png" alt="BULLSWORTH Logo" className="brand-logo" /><span>BULLSWORTH College of Engineering</span></a>
-          <nav className="nav">
-            <a href="/fullstack/home">Home</a>
-            <a href="/fullstack/about">About Us</a>
-            <a href="/fullstack/contact">Contact</a>
-            <a href="/fullstack/admin">Admin Panel</a>
-          </nav>
-        </div>
-      </header>
+      <Header />
       <main className="container page-content">
         <section className="section-box">
-          <h1>Frequently Asked Questions</h1>
-          <div className="faq-item">
-            <h3>How do I reset my password?</h3>
-            <p>Click the Forgot Password button on the login page and enter your email address.</p>
+          <div className="section-headline">
+            <div>
+              <p className="eyebrow">FAQ</p>
+              <h1>Frequently Asked Questions</h1>
+            </div>
           </div>
-          <div className="faq-item">
-            <h3>Can I view department details?</h3>
-            <p>Yes, go to the Departments page after login to see the available departments.</p>
-          </div>
-          <div className="faq-item">
-            <h3>Is this site ready for real student use?</h3>
-            <p>This is an initial website prototype built with HTML and CSS only.</p>
+          <p className="section-copy">Find quick answers to the most common questions about logging in, department access, ERP support, and account registration.</p>
+          <div className="faq-list">
+            {faqData.map((item, index) => (
+              <div key={item.question} className={`faq-item ${openIndex === index ? 'open' : ''}`}>
+                <button type="button" className="faq-question" onClick={() => toggleItem(index)}>
+                  <span>{item.question}</span>
+                  <span className="faq-toggle">{openIndex === index ? '–' : '+'}</span>
+                </button>
+                <div className="faq-answer">
+                  <p>{item.answer}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </main>

@@ -1,20 +1,11 @@
 import React from 'react';
 import './fullstack.css';
+import Header from './Header';
 
 export default function Contact() {
   return (
     <div>
-      <header className="site-header">
-        <div className="container header-inner">
-          <a href="/fullstack/home" className="brand"><img src="/fullstack/logo.png" alt="BULLSWORTH Logo" className="brand-logo" /><span>BULLSWORTH College of Engineering</span></a>
-          <nav className="nav">
-            <a href="/fullstack/home">Home</a>
-            <a href="/fullstack/about">About Us</a>
-            <a href="/fullstack/departments">Departments</a>
-            <a href="/fullstack/admin">Admin Panel</a>
-          </nav>
-        </div>
-      </header>
+      <Header />
       <main className="container page-content">
         <section className="section-box">
           <h1>Contact Us</h1>
