@@ -1,7 +1,13 @@
 import React, { useState } from 'react';
 import './fullstack.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
+const getApiUrl = () => {
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:5000';
+  }
+  return process.env.REACT_APP_API_URL || 'http://localhost:5000';
+};
+const API_URL = getApiUrl();
 
 export default function Signup() {
   const [firstname, setFirstname] = useState('');
@@ -53,6 +59,40 @@ export default function Signup() {
         window.location.href = '/fullstack/login';
       }, 1200);
     } catch (error) {
+      saveLocalUser();
+    }
+  };
+
+  const saveLocalUser = () => {
+    try {
+      const localUsers = JSON.parse(localStorage.getItem('bullsworth_local_users') || '[]');
+      if (localUsers.some((u) => u.email.toLowerCase() === email.toLowerCase())) {
+        setMessage('Email already registered locally.');
+        return;
+      }
+
+      const isTeacher = email.toLowerCase().includes('faculty') || email.toLowerCase().includes('teacher');
+      const mockId = isTeacher 
+        ? 'BWC' + Math.floor(100 + Math.random() * 900) 
+        : '24CS' + Math.floor(100 + Math.random() * 900);
+
+      localUsers.push({
+        firstname,
+        lastname,
+        email,
+        phone,
+        password,
+        role: isTeacher ? 'teacher' : 'student',
+        id: mockId
+      });
+
+      localStorage.setItem('bullsworth_local_users', JSON.stringify(localUsers));
+      setStatus(`Account created successfully. (Offline Bypass Mode - ID: ${mockId}) Redirecting to login...`);
+      setMessage('');
+      window.setTimeout(() => {
+        window.location.href = '/fullstack/login';
+      }, 2500);
+    } catch (err) {
       setMessage('Unable to reach the server. Please try again later.');
     }
   };

@@ -3,7 +3,13 @@ import './fullstack.css';
 import Header from './Header';
 import { Bell, Calendar } from 'lucide-react';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
+const getApiUrl = () => {
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:5000';
+  }
+  return process.env.REACT_APP_API_URL || 'http://localhost:5000';
+};
+const API_URL = getApiUrl();
 
 export default function TeacherDashboard() {
   const [data, setData] = useState(null);
@@ -16,12 +22,14 @@ export default function TeacherDashboard() {
       return;
     }
 
-    if (token.startsWith('mock-teacher-token-')) {
+    if (token.startsWith('mock-teacher-token-') || token.startsWith('mock-local-token-')) {
       try {
+        const storedUserObj = JSON.parse(localStorage.getItem('bullsworthUser') || '{}');
         const storedT = localStorage.getItem('bullsworth_teachers');
         const teachersList = storedT ? JSON.parse(storedT) : [];
-        const currentTeacher = teachersList.find(t => `mock-teacher-token-${t.id}` === token);
-        if (!currentTeacher) {
+        const currentTeacher = teachersList.find(t => `mock-teacher-token-${t.id}` === token) || storedUserObj;
+        
+        if (!currentTeacher || !currentTeacher.id) {
           localStorage.removeItem('bullsworthToken');
           localStorage.removeItem('bullsworthUser');
           window.location.href = '/fullstack/login';
@@ -34,12 +42,12 @@ export default function TeacherDashboard() {
           return;
         }
 
-        const nameParts = currentTeacher.name.split(' ');
+        const nameParts = (currentTeacher.name || `${currentTeacher.firstname || ''} ${currentTeacher.lastname || ''}`).trim().split(' ');
         const firstname = nameParts[0] || 'Faculty';
         const lastname = nameParts.slice(1).join(' ') || '';
 
         setData({
-          user: { firstname, lastname, email: `${currentTeacher.id.toLowerCase()}@bullsworth.edu` },
+          user: { firstname, lastname, email: currentTeacher.email || `${(currentTeacher.id || '').toLowerCase()}@bullsworth.edu` },
           teacher: {
             department: currentTeacher.department || 'Computer Science and Engineering',
             timetable: currentTeacher.timetable || []

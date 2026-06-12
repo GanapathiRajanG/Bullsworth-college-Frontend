@@ -31,7 +31,7 @@ function App() {
       currentT = [];
     }
 
-    if (!Array.isArray(currentS) || currentS.length < 20 || !Array.isArray(currentT) || currentT.length < 25) {
+    if (!localStorage.getItem('bullsworth_initialized')) {
       const defaultStudents = [];
       for (let i = 1; i <= 20; i++) {
         const rollNo = `24CS${String(i).padStart(3, '0')}`;

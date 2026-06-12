@@ -3,7 +3,13 @@ import './fullstack.css';
 import Header from './Header';
 import { UserMinus, ShieldAlert, Eye, X } from 'lucide-react';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
+const getApiUrl = () => {
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:5000';
+  }
+  return process.env.REACT_APP_API_URL || 'http://localhost:5000';
+};
+const API_URL = getApiUrl();
 
 export default function Admin() {
   const [students, setStudents] = useState([]);
@@ -27,7 +33,7 @@ export default function Admin() {
 
   const loadData = async () => {
     const token = localStorage.getItem('bullsworthToken');
-    if (token && !token.startsWith('mock-')) {
+    if (token) {
       try {
         const response = await fetch(`${API_URL}/api/admin/users`, {
           headers: {
@@ -38,6 +44,12 @@ export default function Admin() {
           const data = await response.json();
           setStudents(data.students || []);
           setTeachers(data.teachers || []);
+          if (data.students) {
+            localStorage.setItem('bullsworth_students', JSON.stringify(data.students));
+          }
+          if (data.teachers) {
+            localStorage.setItem('bullsworth_teachers', JSON.stringify(data.teachers));
+          }
           return;
         }
       } catch (err) {
@@ -72,7 +84,7 @@ export default function Admin() {
   // Toggle Ban / Unban
   const toggleBan = async (id, type, dbId) => {
     const token = localStorage.getItem('bullsworthToken');
-    if (dbId && token && !token.startsWith('mock-')) {
+    if (dbId && token) {
       try {
         const response = await fetch(`${API_URL}/api/admin/users/${dbId}/ban`, {
           method: 'PATCH',
@@ -115,7 +127,9 @@ export default function Admin() {
   // Delete ERP ID
   const deleteId = async (id, type, dbId) => {
     const token = localStorage.getItem('bullsworthToken');
-    if (dbId && token && !token.startsWith('mock-')) {
+    let backendDeleted = false;
+
+    if (dbId && token) {
       try {
         const response = await fetch(`${API_URL}/api/admin/users/${dbId}`, {
           method: 'DELETE',
@@ -124,23 +138,32 @@ export default function Admin() {
           }
         });
         if (response.ok) {
-          setMessage(`${type === 'student' ? 'Student' : 'Teacher'} account ${id} has been deleted.`);
-          loadData();
-          if (selectedItem && selectedItem.id === id) {
-            setSelectedItem(null);
-          }
-          return;
+          backendDeleted = true;
         }
       } catch (err) {
         console.error('Failed to delete via backend', err);
       }
     }
 
+    // Always clean up local storage lists to maintain consistency
     const key = type === 'student' ? 'bullsworth_students' : 'bullsworth_teachers';
     const list = JSON.parse(localStorage.getItem(key) || '[]');
     const updated = list.filter(item => item.id !== id);
     localStorage.setItem(key, JSON.stringify(updated));
-    setMessage(`${type === 'student' ? 'Student' : 'Teacher'} account ${id} has been deleted.`);
+
+    // Also clean up local registry of signed up users if present
+    try {
+      const localUsers = JSON.parse(localStorage.getItem('bullsworth_local_users') || '[]');
+      const updatedLocal = localUsers.filter(u => u.id !== id && u.email.split('@')[0].toUpperCase() !== id);
+      localStorage.setItem('bullsworth_local_users', JSON.stringify(updatedLocal));
+    } catch (e) {}
+
+    if (backendDeleted) {
+      setMessage(`${type === 'student' ? 'Student' : 'Teacher'} account ${id} has been deleted from both database and local storage.`);
+    } else {
+      setMessage(`${type === 'student' ? 'Student' : 'Teacher'} account ${id} has been deleted locally.`);
+    }
+
     loadData();
     if (selectedItem && selectedItem.id === id) {
       setSelectedItem(null);
@@ -202,7 +225,7 @@ export default function Admin() {
                             <button onClick={() => toggleBan(s.id, 'student', s.dbId)} className="btn btn--secondary" style={{ padding: '0.3rem 0.5rem', minHeight: 'auto', fontSize: '0.85rem', color: '#b45309' }} title="Ban/Unban">
                               <ShieldAlert size={15} />
                             </button>
-                            <button onClick={() => deleteId(s.id, 'student', s.dbId)} className="btn btn--secondary" style={{ padding: '0.3rem 0.5rem', minHeight: 'auto', fontSize: '0.85rem', color: '#b91c1c' }} title="Delete">
+                            <button onClick={() => deleteId(s.id, 'student', s.dbId || s.studentDbId)} className="btn btn--secondary" style={{ padding: '0.3rem 0.5rem', minHeight: 'auto', fontSize: '0.85rem', color: '#b91c1c' }} title="Delete">
                               <UserMinus size={15} />
                             </button>
                           </div>
@@ -250,7 +273,7 @@ export default function Admin() {
                             <button onClick={() => toggleBan(t.id, 'teacher', t.dbId)} className="btn btn--secondary" style={{ padding: '0.3rem 0.5rem', minHeight: 'auto', fontSize: '0.85rem', color: '#b45309' }} title="Ban/Unban">
                               <ShieldAlert size={15} />
                             </button>
-                            <button onClick={() => deleteId(t.id, 'teacher', t.dbId)} className="btn btn--secondary" style={{ padding: '0.3rem 0.5rem', minHeight: 'auto', fontSize: '0.85rem', color: '#b91c1c' }} title="Delete">
+                            <button onClick={() => deleteId(t.id, 'teacher', t.dbId || t.teacherDbId)} className="btn btn--secondary" style={{ padding: '0.3rem 0.5rem', minHeight: 'auto', fontSize: '0.85rem', color: '#b91c1c' }} title="Delete">
                               <UserMinus size={15} />
                             </button>
                           </div>
@@ -344,7 +367,7 @@ export default function Admin() {
                   <button onClick={() => toggleBan(selectedItem.id, selectedItem.type, selectedItem.dbId)} className="btn btn--secondary" style={{ padding: '0.5rem 1rem', minHeight: 'auto', color: '#b45309' }}>
                     {selectedItem.status === 'Active' ? 'Ban Account' : 'Activate Account'}
                   </button>
-                  <button onClick={() => deleteId(selectedItem.id, selectedItem.type, selectedItem.dbId)} className="btn btn--primary" style={{ padding: '0.5rem 1rem', minHeight: 'auto', background: '#b91c1c' }}>
+                  <button onClick={() => deleteId(selectedItem.id, selectedItem.type, selectedItem.dbId || (selectedItem.type === 'student' ? selectedItem.studentDbId : selectedItem.teacherDbId))} className="btn btn--primary" style={{ padding: '0.5rem 1rem', minHeight: 'auto', background: '#b91c1c' }}>
                     Delete Account
                   </button>
                 </div>

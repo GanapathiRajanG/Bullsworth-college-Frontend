@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './fullstack.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');

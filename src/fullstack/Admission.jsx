@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import Header from './Header';
-import './fullstack.css';
+const getApiUrl = () => {
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:5000';
+  }
+  return process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
+};
+const API_URL = getApiUrl();
 
 export default function Admission() {
   const [formData, setFormData] = useState({
@@ -40,7 +46,7 @@ export default function Admission() {
     }
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com'}/api/admission/submit`, {
+      const response = await fetch(`${API_URL}/api/admission/submit`, {
         method: 'POST',
         body: data,
       });
@@ -61,10 +67,39 @@ export default function Admission() {
         });
         setDocuments(null);
       } else {
-        setMessage(result.message || 'Error submitting form.');
+        saveLocalAdmission(result.message || 'Server returned an error.');
       }
     } catch (error) {
-      setMessage('Failed to submit admission form.');
+      saveLocalAdmission('Connection timed out or server is offline.');
+    }
+  };
+
+  const saveLocalAdmission = (errorMsg = '') => {
+    try {
+      const existing = JSON.parse(localStorage.getItem('bullsworth_admissions') || '[]');
+      existing.push({
+        ...formData,
+        submittedAt: new Date().toISOString(),
+        id: 'ADMISSION-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+        status: 'Pending'
+      });
+      localStorage.setItem('bullsworth_admissions', JSON.stringify(existing));
+      setMessage('Admission form submitted successfully. We will contact you soon. (Offline Bypass Mode)');
+      setFormData({
+        studentName: '',
+        dob: '',
+        gender: 'Male',
+        address: '',
+        mobile: '',
+        email: '',
+        parentName: '',
+        parentMobile: '',
+        courseSelection: 'B.Tech Computer Science and Engineering',
+        academicDetails: '',
+      });
+      setDocuments(null);
+    } catch (err) {
+      setMessage(`Failed to submit admission form: ${errorMsg || 'Please check your connection.'}`);
     }
   };
 

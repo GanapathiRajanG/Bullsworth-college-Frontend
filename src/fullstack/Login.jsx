@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import './fullstack.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
+const getApiUrl = () => {
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:5000';
+  }
+  return process.env.REACT_APP_API_URL || 'http://localhost:5000';
+};
+const API_URL = getApiUrl();
 
 export default function Login({ onLogin, savedCredentials }) {
   const [email, setEmail] = useState('');
@@ -78,6 +84,60 @@ export default function Login({ onLogin, savedCredentials }) {
 
     // FRONTEND DIRECT BYPASS FOR ADMIN & MOCK ACCOUNTS (FALLBACK MODE)
     const upperId = inputId.toUpperCase();
+
+    // Check locally registered bypass users
+    let localUsers = [];
+    try {
+      localUsers = JSON.parse(localStorage.getItem('bullsworth_local_users') || '[]');
+    } catch (e) {
+      localUsers = [];
+    }
+    const localUser = localUsers.find(
+      (u) => u.email.toLowerCase() === inputId.toLowerCase() || u.id === upperId
+    );
+    if (localUser) {
+      if (password !== localUser.password) {
+        setMessage('Invalid password.');
+        return;
+      }
+      setStatus(`Welcome back, ${localUser.firstname}! (Offline Mode) Redirecting...`);
+      setMessage('');
+      localStorage.setItem('bullsworthToken', `mock-local-token-${localUser.id}`);
+      localStorage.setItem('bullsworthUser', JSON.stringify({
+        id: localUser.id,
+        name: `${localUser.firstname} ${localUser.lastname}`,
+        firstname: localUser.firstname,
+        lastname: localUser.lastname,
+        email: localUser.email,
+        role: localUser.role,
+        program: 'B.Tech Computer Science & Engineering',
+        semester: 2,
+        attendance: 85,
+        fees: 25000,
+        marks: [
+          { subject: 'Data Structures', score: 88 },
+          { subject: 'Digital Electronics', score: 90 },
+          { subject: 'Discrete Mathematics', score: 85 }
+        ],
+        department: 'Computer Science and Engineering',
+        courseAverage: 85,
+        classCount: 65,
+        assignmentsCount: 4,
+        timetable: [
+          { day: 'Monday', slot1: 'Data Structures', slot2: 'Lab Session 1', slot3: 'Office Hours' },
+          { day: 'Tuesday', slot1: 'Digital Design', slot2: 'Research Review', slot3: 'Project Mentoring' }
+        ]
+      }));
+      window.setTimeout(() => {
+        if (localUser.role === 'admin') {
+          window.location.href = '/fullstack/admin';
+        } else {
+          window.location.href = '/fullstack/erp';
+        }
+      }, 800);
+      return;
+    }
+
     if (upperId.toLowerCase() === 'suryasekar626@gmail.com' && password === 'surya@123') {
       setStatus('Welcome back, Admin! (Mock Mode) Redirecting...');
       setMessage('');

@@ -3,7 +3,13 @@ import './fullstack.css';
 import Header from './Header';
 import { Bell, Award } from 'lucide-react';
 
-const API_URL = process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
+const getApiUrl = () => {
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    return 'http://localhost:5000';
+  }
+  return process.env.REACT_APP_API_URL || 'http://localhost:5000';
+};
+const API_URL = getApiUrl();
 
 export default function StudentDashboard() {
   const [data, setData] = useState(null);
@@ -16,12 +22,14 @@ export default function StudentDashboard() {
       return;
     }
 
-    if (token.startsWith('mock-student-token-')) {
+    if (token.startsWith('mock-student-token-') || token.startsWith('mock-local-token-')) {
       try {
+        const storedUserObj = JSON.parse(localStorage.getItem('bullsworthUser') || '{}');
         const storedS = localStorage.getItem('bullsworth_students');
         const studentsList = storedS ? JSON.parse(storedS) : [];
-        const currentStudent = studentsList.find(s => `mock-student-token-${s.id}` === token);
-        if (!currentStudent) {
+        const currentStudent = studentsList.find(s => `mock-student-token-${s.id}` === token) || storedUserObj;
+        
+        if (!currentStudent || !currentStudent.id) {
           localStorage.removeItem('bullsworthToken');
           localStorage.removeItem('bullsworthUser');
           window.location.href = '/fullstack/login';
@@ -34,12 +42,12 @@ export default function StudentDashboard() {
           return;
         }
 
-        const nameParts = currentStudent.name.split(' ');
+        const nameParts = (currentStudent.name || `${currentStudent.firstname || ''} ${currentStudent.lastname || ''}`).trim().split(' ');
         const firstname = nameParts[0] || 'Student';
         const lastname = nameParts.slice(1).join(' ') || '';
 
         const totalCount = 40;
-        const presentCount = Math.round((currentStudent.attendance / 100) * totalCount);
+        const presentCount = Math.round(((currentStudent.attendance || 85) / 100) * totalCount);
         const mockAttendanceList = [];
         for (let i = 0; i < totalCount; i++) {
           mockAttendanceList.push({
@@ -49,7 +57,7 @@ export default function StudentDashboard() {
         }
 
         setData({
-          user: { firstname, lastname, email: `${currentStudent.id.toLowerCase()}@bullsworth.edu` },
+          user: { firstname, lastname, email: currentStudent.email || `${(currentStudent.id || '').toLowerCase()}@bullsworth.edu` },
           student: {
             program: currentStudent.program || 'B.Tech Computer Science & Engineering',
             semester: currentStudent.semester || 2
