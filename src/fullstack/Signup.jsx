@@ -59,70 +59,78 @@ export default function Signup() {
 
   return (
     <div className="page page--auth">
-      <div className="auth-card">
+      <div className="auth-card auth-card--wide">
         <img src="/fullstack/logo.png" alt="BULLSWORTH Logo" className="auth-logo" />
         <h1>Create Account</h1>
         <p>Register as a student or faculty member to access the full portal.</p>
         <form onSubmit={handleSubmit} className="form">
-          <label>
-            First Name
-            <input
-              type="text"
-              placeholder="First name"
-              value={firstname}
-              onChange={(event) => setFirstname(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Last Name
-            <input
-              type="text"
-              placeholder="Last name"
-              value={lastname}
-              onChange={(event) => setLastname(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Email
-            <input
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Phone Number
-            <input
-              type="tel"
-              placeholder="+91 12345 67890"
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              placeholder="Create a password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              required
-            />
-          </label>
-          <label>
-            Confirm Password
-            <input
-              type="password"
-              placeholder="Repeat password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              required
-            />
-          </label>
+          <div className="form-row-2col">
+            <label>
+              First Name
+              <input
+                type="text"
+                placeholder="First name"
+                value={firstname}
+                onChange={(event) => setFirstname(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Last Name
+              <input
+                type="text"
+                placeholder="Last name"
+                value={lastname}
+                onChange={(event) => setLastname(event.target.value)}
+                required
+              />
+            </label>
+          </div>
+
+          <div className="form-row-2col">
+            <label>
+              Email
+              <input
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Phone Number
+              <input
+                type="tel"
+                placeholder="+91 12345 67890"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+              />
+            </label>
+          </div>
+
+          <div className="form-row-2col">
+            <label>
+              Password
+              <input
+                type="password"
+                placeholder="Create a password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+              />
+            </label>
+            <label>
+              Confirm Password
+              <input
+                type="password"
+                placeholder="Repeat password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                required
+              />
+            </label>
+          </div>
           <p className={`form-message ${status ? 'form-message--success' : ''}`}>{status || message}</p>
           <button type="submit" className="btn btn--primary">Sign Up</button>
         </form>
