@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import './fullstack.css';
 import Header from './Header';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_URL = process.env.REACT_APP_API_URL || 'https://bullsworth-college-backend.onrender.com';
 
 export default function ERP() {
   const [selectedRole, setSelectedRole] = useState('student');
