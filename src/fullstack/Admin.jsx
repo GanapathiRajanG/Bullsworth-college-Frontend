@@ -3,13 +3,7 @@ import './fullstack.css';
 import Header from './Header';
 import { UserMinus, ShieldAlert, Eye, X } from 'lucide-react';
 
-const getApiUrl = () => {
-  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-    return 'http://localhost:5000';
-  }
-  return process.env.REACT_APP_API_URL || 'http://localhost:5000';
-};
-const API_URL = getApiUrl();
+const API_URL = 'https://bullsworth-college-backend.onrender.com';
 
 export default function Admin() {
   const [students, setStudents] = useState([]);
